@@ -121,6 +121,7 @@ function BoardView({ teams, onBack }) {
             <span>// {window.CONSIGNA_META.prep} para preparar · pitch de {window.CONSIGNA_META.pitch}</span>
             <span>★ tirando los dados / generando combinación</span>
           </div>
+        </>
       ) : (
         <div className="panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
           <h2 style={{ fontSize: 48, marginBottom: 16 }}>Generá equipos primero</h2>
