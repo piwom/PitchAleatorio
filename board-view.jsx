@@ -6,18 +6,22 @@ function BoardView({ teams, onBack }) {
   const [selected, setSelected] = useStateB(teamIds[0] || null);
   const [spinKey, setSpinKey] = useStateB(0);
   const [spinning, setSpinning] = useStateB(false);
+  const [revealed, setRevealed] = useStateB(false);
 
+  // Reset revealed when changing team
   useEffectB(() => {
-    if (selected && teams[selected]) {
-      // trigger slot animation on team change
-      setSpinning(false);
-      const t1 = setTimeout(() => {
-        setSpinKey(k => k + 1);
-        setSpinning(true);
-      }, 50);
-      return () => clearTimeout(t1);
-    }
+    setRevealed(false);
+    setSpinning(false);
   }, [selected]);
+
+  const handleReveal = () => {
+    setRevealed(true);
+    setSpinning(false);
+    const t1 = setTimeout(() => {
+      setSpinKey(k => k + 1);
+      setSpinning(true);
+    }, 50);
+  };
 
   // Keyboard navigation
   useEffectB(() => {
@@ -64,9 +68,31 @@ function BoardView({ teams, onBack }) {
             Equipo {tid}
           </button>
         ))}
+        <div style={{ flex: 1 }}></div>
+        {team && !revealed && (
+          <button className="btn btn-primary" onClick={handleReveal} style={{ fontSize: 18, padding: '14px 28px' }}>
+            🎲 Revelar combinación
+          </button>
+        )}
       </div>
 
       {team ? (
+        !revealed ? (
+          <div className="panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', minHeight: '60vh' }}>
+            <div className="team-number" style={{ fontSize: 120, marginBottom: 20 }}>
+              <span className="equipo-word" style={{ fontSize: 14 }}>// EQUIPO</span>
+              {String(selected).padStart(2, '0')}
+            </div>
+            <p style={{ fontSize: 24, color: 'var(--muted)', marginBottom: 32 }}>
+              Presioná <strong>"Revelar combinación"</strong> cuando estén listos
+            </p>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div style={{ background: 'var(--c-producto)', width: 60, height: 60, border: '4px solid var(--ink)' }}></div>
+              <div style={{ background: 'var(--c-publico)', width: 60, height: 60, border: '4px solid var(--ink)' }}></div>
+              <div style={{ background: 'var(--c-formato)', width: 60, height: 60, border: '4px solid var(--ink)' }}></div>
+            </div>
+          </div>
+        ) : (
         <>
           <div className="board-team-header">
             <div className="team-number">
@@ -122,6 +148,7 @@ function BoardView({ teams, onBack }) {
             <span>★ tirando los dados / generando combinación</span>
           </div>
         </>
+        )
       ) : (
         <div className="panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
           <h2 style={{ fontSize: 48, marginBottom: 16 }}>Generá equipos primero</h2>
