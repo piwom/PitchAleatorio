@@ -2,13 +2,11 @@
 const { useState: useStateApp, useEffect: useEffectApp } = React;
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "palette": "default",
-  "showStudentReveal": true
+  "palette": "default"
 }/*EDITMODE-END*/;
 
 function App() {
   const params = new URLSearchParams(window.location.search);
-  const teamId = params.get('equipo');
   const initialView = params.get('view') || 'admin';
 
   const [view, setView] = useStateApp(initialView); // admin | board
@@ -31,16 +29,6 @@ function App() {
       document.body.classList.add('theme-' + tweaks.palette);
     }
   }, [tweaks.palette]);
-
-  // STUDENT VIEW
-  if (teamId) {
-    return (
-      <>
-        <window.MobileView teamId={teamId} skipReveal={!tweaks.showStudentReveal} />
-        <TweaksPanelMounted tweaks={tweaks} setTweak={setTweak} />
-      </>
-    );
-  }
 
   // BOARD VIEW
   if (view === 'board') {
@@ -88,17 +76,10 @@ function TweaksPanelMounted({ tweaks, setTweak }) {
           { value: 'classroom', label: 'Aula' },
         ]}
       />
-      <TweakSection label="Flujo del alumno" />
-      <TweakToggle
-        label="Mostrar gate 'Revelar'"
-        value={tweaks.showStudentReveal}
-        onChange={(v) => setTweak('showStudentReveal', v)}
-      />
       <TweakSection label="Atajos" />
       <div style={{ fontSize: 11, opacity: 0.7, lineHeight: 1.6 }}>
         ← → en el board para cambiar equipo<br/>
-        ESC vuelve al admin<br/>
-        ?equipo=N en la URL = vista alumno
+        ESC vuelve al admin
       </div>
     </TweaksPanel>
   );

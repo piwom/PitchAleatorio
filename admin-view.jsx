@@ -1,9 +1,9 @@
-// AdminView — setup teams, generate QRs, navigate
-const { useState: useStateA, useEffect: useEffectA, useRef: useRefA } = React;
+// AdminView — setup teams, navigate to board
+const { useState: useStateA } = React;
 
 function AdminView({ teams, setTeams, onResetAll, onGoBoard }) {
   const [numTeams, setNumTeams] = useStateA(Math.max(Object.keys(teams).length || 5, 3));
-  const [revealed, setRevealed] = useStateA(true); // show team values vs QR-only
+  const [revealed, setRevealed] = useStateA(true);
 
   const generate = () => {
     const newTeams = {};
@@ -20,27 +20,6 @@ function AdminView({ teams, setTeams, onResetAll, onGoBoard }) {
   };
 
   const teamIds = Object.keys(teams);
-
-  const getTeamUrl = (teamId) => {
-    return `${window.location.origin}${window.location.pathname}?equipo=${teamId}`;
-  };
-
-  // Render QRs into divs
-  useEffectA(() => {
-    teamIds.forEach(teamId => {
-      const qrDiv = document.getElementById(`qr-${teamId}`);
-      if (qrDiv && qrDiv.innerHTML === '') {
-        new QRCode(qrDiv, {
-          text: getTeamUrl(teamId),
-          width: 150,
-          height: 150,
-          colorDark: '#111111',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    });
-  }, [teams]);
 
   return (
     <div className="container">
@@ -100,37 +79,31 @@ function AdminView({ teams, setTeams, onResetAll, onGoBoard }) {
         <div className="panel">
           <div className="panel-header">
             <span className="step">2</span>
-            <h2>Códigos QR</h2>
+            <h2>Equipos generados</h2>
             <div className="spacer"></div>
             <button className="btn btn-ghost btn-sm" onClick={() => setRevealed(!revealed)}>
               {revealed ? '👁 Ocultar combinaciones' : '👁 Mostrar combinaciones'}
             </button>
           </div>
           <p className="mono" style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 22, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Cada equipo escanea su QR · La combinación aparece cuando entran
+            Andá al board para proyectar las combinaciones
           </p>
 
-          <div className="qr-grid">
+          <div className="teams-preview">
             {teamIds.map(teamId => {
               const t = teams[teamId];
               return (
-                <div key={teamId} className="qr-card">
+                <div key={teamId} className="team-preview-card">
                   <div className="team-tag">Equipo {teamId}</div>
-                  <div className="qr-frame">
-                    <div id={`qr-${teamId}`}></div>
-                  </div>
                   {revealed && t && (
-                    <div style={{ fontSize: 11, textAlign: 'left', width: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ fontSize: 13, textAlign: 'left', width: '100%', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
                       <PreviewRow color="var(--c-producto)" label="PROD" value={t.producto} />
                       <PreviewRow color="var(--c-publico)" label="PÚB"  value={t.publico} />
                       <PreviewRow color="var(--c-formato)" label="FRMT" value={t.formato} />
                     </div>
                   )}
-                  <a href={getTeamUrl(teamId)} target="_blank" rel="noopener" className="btn btn-ghost btn-sm" style={{ marginTop: 'auto' }}>
-                    Abrir link ↗
-                  </a>
                   {t?.swapUsed && (
-                    <span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>● cambio usado</span>
+                    <span className="mono" style={{ fontSize: 10, color: 'var(--muted)', marginTop: 8 }}>● cambio usado</span>
                   )}
                 </div>
               );

@@ -33,20 +33,17 @@ git clone [tu-repo]
 1. Abrís la app en tu compu
 2. Elegís cantidad de equipos (1-8)
 3. Tocás "Generar equipos"
-4. Se crean QRs únicos por equipo
-5. Los proyectás o compartís por WhatsApp
-
-### Vista Móvil (alumnos)
-1. Escanean su QR
-2. Ven su combinación de 3 items
-3. Pueden cambiar **1 opción** (sin vuelta atrás)
-4. Leen la consigna completa
+4. Ves las combinaciones asignadas (opcional)
 
 ### Vista Board (proyector)
 1. Desde admin tocás "Ir al board"
-2. Mostrás equipos en el orden que quieras
-3. Toggle QR ⇄ Combinación
-4. Navegación con teclado: ← → cambiar equipo, ESPACIO toggle, ESC salir
+2. Mostrás cada equipo con botones o flechas (← →)
+3. Cada equipo ve su combinación proyectada
+4. Animación slot cuando cambiás de equipo
+
+**Navegación con teclado:**
+- ← → cambiar equipo
+- ESC volver al admin
 
 ## 🎨 Paletas
 
@@ -60,7 +57,6 @@ git clone [tu-repo]
 
 - React 18 (UMD)
 - Babel Standalone
-- QRCode.js
 - CSS custom properties
 - localStorage (todo client-side, sin backend)
 

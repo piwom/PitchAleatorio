@@ -6,11 +6,10 @@ function BoardView({ teams, onBack }) {
   const [selected, setSelected] = useStateB(teamIds[0] || null);
   const [spinKey, setSpinKey] = useStateB(0);
   const [spinning, setSpinning] = useStateB(false);
-  const [mode, setMode] = useStateB('qr'); // 'qr' | 'reveal'
 
   useEffectB(() => {
-    if (mode === 'reveal' && selected && teams[selected]) {
-      // trigger slot animation on team change / entering reveal
+    if (selected && teams[selected]) {
+      // trigger slot animation on team change
       setSpinning(false);
       const t1 = setTimeout(() => {
         setSpinKey(k => k + 1);
@@ -18,11 +17,6 @@ function BoardView({ teams, onBack }) {
       }, 50);
       return () => clearTimeout(t1);
     }
-  }, [selected, mode]);
-
-  // When changing team, default back to QR mode
-  useEffectB(() => {
-    setMode('qr');
   }, [selected]);
 
   // Keyboard navigation
@@ -36,10 +30,6 @@ function BoardView({ teams, onBack }) {
       } else if (e.key === 'ArrowLeft') {
         const prev = teamIds[(idx - 1 + teamIds.length) % teamIds.length];
         setSelected(prev);
-      } else if (e.key === ' ' || e.key === 'Enter') {
-        // toggle mode
-        e.preventDefault();
-        setMode(m => m === 'qr' ? 'reveal' : 'qr');
       } else if (e.key === 'Escape') {
         onBack();
       }
@@ -74,37 +64,9 @@ function BoardView({ teams, onBack }) {
             Equipo {tid}
           </button>
         ))}
-        <div style={{ flex: 1 }}></div>
-        {/* Mode toggle */}
-        <div style={{ display: 'inline-flex', border: '3px solid var(--ink)', boxShadow: '4px 4px 0 var(--ink)' }}>
-          <button
-            className="btn btn-sm"
-            style={{
-              border: 'none', boxShadow: 'none',
-              background: mode === 'qr' ? 'var(--ink)' : 'var(--paper)',
-              color: mode === 'qr' ? 'var(--paper)' : 'var(--ink)'
-            }}
-            onClick={() => setMode('qr')}
-            disabled={!team}
-          >▣ QR</button>
-          <button
-            className="btn btn-sm"
-            style={{
-              border: 'none', boxShadow: 'none',
-              borderLeft: '3px solid var(--ink)',
-              background: mode === 'reveal' ? 'var(--ink)' : 'var(--paper)',
-              color: mode === 'reveal' ? 'var(--paper)' : 'var(--ink)'
-            }}
-            onClick={() => setMode('reveal')}
-            disabled={!team}
-          >🎲 Combinación</button>
-        </div>
       </div>
 
       {team ? (
-        mode === 'qr' ? (
-          <BoardQRSlide teamId={selected} totalTeams={teamIds.length} team={team} />
-        ) : (
         <>
           <div className="board-team-header">
             <div className="team-number">
@@ -113,7 +75,7 @@ function BoardView({ teams, onBack }) {
             </div>
             <div className="right-info">
               <div>{teamIds.length} equipos en la clase</div>
-              <div style={{ marginTop: 6 }}>← → cambiar · ESPACIO QR ⇄ combinación · ESC salir</div>
+              <div style={{ marginTop: 6 }}>← → cambiar equipo · ESC volver al admin</div>
               {team.swapUsed && (
                 <div style={{ marginTop: 10 }}>
                   <span className="stamp" style={{ fontSize: 14, padding: '8px 14px', background: 'var(--c-producto)' }}>cambio usado</span>
@@ -159,8 +121,6 @@ function BoardView({ teams, onBack }) {
             <span>// {window.CONSIGNA_META.prep} para preparar · pitch de {window.CONSIGNA_META.pitch}</span>
             <span>★ tirando los dados / generando combinación</span>
           </div>
-        </>
-        )
       ) : (
         <div className="panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
           <h2 style={{ fontSize: 48, marginBottom: 16 }}>Generá equipos primero</h2>
@@ -199,63 +159,3 @@ function BoardItem({ kind, label, badge, value, items, spin, spinKey, duration }
 }
 
 window.BoardView = BoardView;
-
-function BoardQRSlide({ teamId, totalTeams, team }) {
-  const qrRef = React.useRef(null);
-  const url = `${window.location.origin}${window.location.pathname}?equipo=${teamId}`;
-
-  useEffectB(() => {
-    if (!qrRef.current) return;
-    qrRef.current.innerHTML = '';
-    // Big QR for projector
-    new QRCode(qrRef.current, {
-      text: url,
-      width: 460,
-      height: 460,
-      colorDark: '#111111',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  }, [teamId]);
-
-  return (
-    <div className="board-qr">
-      <div className="board-qr-left">
-        <div className="kicker mono">// SU TURNO</div>
-        <div className="board-team-number">
-          <span className="equipo-word">EQUIPO</span>
-          {String(teamId).padStart(2, '0')}
-        </div>
-
-        <div className="qr-call">
-          <div className="qr-call-step">
-            <span className="num">1</span>
-            <span>Sacá el celu</span>
-          </div>
-          <div className="qr-call-step">
-            <span className="num">2</span>
-            <span>Escaneá <strong>este QR</strong></span>
-          </div>
-          <div className="qr-call-step">
-            <span className="num">3</span>
-            <span>Mirá tu combinación</span>
-          </div>
-        </div>
-
-        <div className="board-qr-meta mono">
-          <span>{totalTeams} equipos · {String(teamId).padStart(2,'0')} / {String(totalTeams).padStart(2,'0')}</span>
-          {team.swapUsed && <span style={{ color: 'var(--c-publico)' }}>● cambio usado</span>}
-        </div>
-      </div>
-
-      <div className="board-qr-right">
-        <div className="qr-frame-big">
-          <div ref={qrRef}></div>
-        </div>
-        <div className="qr-arrow mono">↑ escaneá acá ↑</div>
-      </div>
-    </div>
-  );
-}
-
-window.BoardQRSlide = BoardQRSlide;
